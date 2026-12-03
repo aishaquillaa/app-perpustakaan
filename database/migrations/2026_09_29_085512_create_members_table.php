@@ -16,7 +16,8 @@ return new class extends Migration
             $table->string('nim', 20)->unique();
             $table->string('name', 100);
             $table->string('email', 100)->unique();
-            $table->string('phone', 20)->nullable();
+            $table->string('phone', 15);
+            $table->text('alamat');
             $table->enum('status', ['aktif', 'nonaktif'])->default('aktif');
             $table->timestamps();
         });

@@ -13,6 +13,11 @@ return new class extends Migration
     {
         Schema::create('loans', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('member_id')->constrained('members');
+            $table->foreignId('user_id')->constrained('users');
+            $table->date('tgl_pinjam');
+            $table->date('tgl_kembali');
+            $table->enum('status', ['pinjam', 'kembali', 'terlambat'])->default('pinjam');
             $table->timestamps();
         });
     }

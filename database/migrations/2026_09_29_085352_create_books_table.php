@@ -17,8 +17,10 @@ return new class extends Migration
             $table->string('author', 100);
             $table->string('publisher', 100)->nullable();
             $table->year('year');
+            $table->string('isbn', 20)->unique()->nullable();
             $table->integer('stok')->default(1);
-            $table->foreignId('category_id')->constrained()->onDelete('cascade');
+            $table->foreignId('category_id')->constrained('categories');
+            $table->string('sampul')->nullable();
             $table->timestamps();
         });
     }

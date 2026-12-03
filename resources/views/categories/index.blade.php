@@ -5,7 +5,8 @@
     <a href="{{ route('categories.create') }}">Tambah Kategori</a>
     <ul>
         @foreach($categories as $category)
-            <li>{{ $category['name'] }}</li>
+            <li>{{ $category->nama_kategori }}</li>
         @endforeach
     </ul>
+    {{ $categories->links() }}
 @endsection

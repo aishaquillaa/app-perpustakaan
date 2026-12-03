@@ -9,27 +9,52 @@ class BookController extends Controller
 {
     public function index()
     {
-        $books = Book::with('category')->get();
+        $books = Book::paginate(10);
         return view('books.index', compact('books'));
     }
-
     public function create()
     {
-        $categories = Category::all(); // Untuk dropdown pilihan kategori
+        $categories = Category::all();
         return view('books.create', compact('categories'));
     }
 
-    public function store(Request $request)
+    public function store(StoreBookRequest $request)
     {
-        $request->validate([
-            'title' => 'required',
-            'author' => 'required',
-            'year' => 'required|numeric',
-            'category_id' => 'required|exists:categories,id',
+        $validated = $request->validated();
+
+        Book::create($validated);
+
+        return redirect()->route('books.index')->with('success', "Buku \"{$validated['title']}\" berhasil ditambahkan!");
+    }
+    public function show($id)
+    {
+        $book = Book::findOrFail($id);
+        return view('books.show', compact('book'));
+    }
+    public function edit($id)
+    {
+        $book = Book::findOrFail($id);
+        $categories = Category::all();
+        return view('books.edit', compact('book', 'categories'));
+    }
+    public function update(Request $request, string $id)
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:200',
+            'author' => 'required|string|max:100',
+            'publisher' => 'required|string|max:100',
+            'year' => 'required|integer|min:1900|max:' . date('Y'),
+            'isbn' => 'nullable|string|max:20|',
+            'stok' => 'required|integer|min:0',
+            'category_id' => 'required|integer|exists:categories,id',
         ]);
-
-        Book::create($request->all());
-
-        return redirect()->route('books.index')->with('success', 'Buku berhasil ditambahkan!');
+        $book->update($validated);
+        return redirect()->route('books.index')->with('success', "Buku \"{$validated['title']}\" berhasil diperbarui!");
+    }
+    public function destroy(string $id)
+    {
+        $book = Book::findOrFail($id);
+        $book->delete();
+        return redirect()->route('books.index')->with('success', "Buku \"{$book->title}\" berhasil dihapus!");
     }
 }

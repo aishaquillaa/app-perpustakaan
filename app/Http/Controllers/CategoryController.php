@@ -8,23 +8,38 @@ class CategoryController extends Controller
 {
     public function index()
     {
-        $categories = Category::all();
+        $categories = Category::paginate(10);
         return view('categories.index', compact('categories'));
     }
-
-    public function create()
+    public function store(StorageCategoryRequest $request)
     {
-        return view('categories.create');
+        $validated = $request->validated();
+
+        Category::create($validated);
+
+        return redirect()->route('categories.index')->with('success', 'Kategori "' . $validated['nama_kategori'] . '" berhasil ditambahkan.');
     }
-
-    public function store(Request $request)
+    public function edit(string $id)
     {
-        $request->validate([
-            'name' => 'required|string|max:100',
+        $category = Category::findOrFail($id);
+        return view('categories.edit', compact('category'));
+    }
+    public function update(Request $request, string $id)
+    {
+        $category = Category::findOrFail($id);
+        $validated = $request->validated([
+            'nama_kategori' => 'required|string|max:100',
+            'deskripsi' => 'nullable|string',
         ]);
+        $category->update($validated);
 
-        Category::create($request->all());
+        return redirect()->route('categories.index')->with('success', "Kategori \"{$validated['nama_kategori']}\" berhasil diperbarui.");
+    }
+    public function destroy(string $id)
+    {
+        $category = Category::findOrFail($id);
+        $category->delete();
 
-        return redirect()->route('categories.index')->with('success', 'Kategori berhasil ditambahkan!');
+        return redirect()->route('categories.index')->with('success', "Kategori berhasil dihapus.");
     }
 }
