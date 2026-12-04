@@ -17,6 +17,9 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             UserSeeder::class,
+            MemberSeeder::class,
+            BookSeeder::class,
+            LoanSeeder::class,
         ]);
 
         User::factory()->create([

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Http;
 
 class LoanController extends Controller
 {
@@ -23,24 +25,23 @@ class LoanController extends Controller
     public function store(Request $request)
     {
          $validated = $request->validate([
-        'member_id' => 'required|integer|exists:members,id',
-        'tanggal_pinjam' => 'required|date',
-        'tanggal_kembali' => 'required|date|after_or_equal:tanggal_pinjam',
-        'book_ids' => 'required|array|min:1',
-        'book_ids.*' => 'integer|exists:books,id',
+            'member_id' => 'required|integer|exists:members,id',
+            'tanggal_pinjam' => 'required|date',
+            'tanggal_kembali' => 'required|date|after_or_equal:tanggal_pinjam',
+            'book_ids' => 'required|array|min:1',
+            'book_ids.*' => 'integer|exists:books,id',
         ]);
-    $loan = Loan::create([
-        'member_id' => $validated['member_id'],
-        'user_id' => auth()->id(),
-        'tanggal_pinjam' => $validated['tanggal_pinjam'],
-        'tanggal_kembali' => $validated['tanggal_kembali'],
+        $loan = Loan::create([
+            'member_id' => $validated['member_id'],
+            'user_id' => auth()->id(),
+            'tanggal_pinjam' => $validated['tanggal_pinjam'],
+            'tanggal_kembali' => $validated['tanggal_kembali'],
         ]);
-    foreach ($validated['book_ids'] as $bookId) {
-        $loan->loanItems()->create(['book_id' => $bookId]);
+        foreach ($validated['book_ids'] as $bookId) {
+            $loan->loanItems()->create(['book_id' => $bookId]);
         }
-    return redirect()->route('loans.index')
-        ->with('success', 'Transaksi peminjaman berhasil dibuat.');
-        }
+        return redirect()->route('loans.index')->with('success', 'Transaksi peminjaman berhasil dibuat.');
+    }
     public function show(string $id)
     {
        $loan = Loan::with(['member', 'user', 'loanItems.book'])->findOrFail($id);
@@ -75,4 +76,23 @@ class LoanController extends Controller
         $loan->delete();
         return redirect()->route('loans.index')->with('success', 'Transaksi peminjaman berhasil dihapus.');
     }
+    public function report(Request $request)
+    {
+        $body = ['data' => [], 'meta' => null];
+        try {
+            $response = Http::get(config('services.internal_api.base_url').'/api/loans', [
+                'page' => $request->query('page', 1),
+            ]);
+        if ($response->successful()) {
+            $body = $response->json();
+        }
+        } catch (ConnectionException $e) {
+        Log::warning('Gagal mengambil laporan loans dari internal API: ' . $e->getMessage());
+    }
+
+    return view('loans.report', [
+        'loans' => $body['data'] ?? [],
+        'meta' => $body['meta'] ?? null,
+    ]);
+}
 }
