@@ -4,12 +4,13 @@ namespace App\Http\Controllers;
 use App\Models\Book;
 use App\Models\Category;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class BookController extends Controller
 {
     public function index()
     {
-        $books = Book::paginate(10);
+        $books = Book::with('category')->paginate(10);
         return view('books.index', compact('books'));
     }
     public function create()
@@ -26,14 +27,14 @@ class BookController extends Controller
 
         return redirect()->route('books.index')->with('success', "Buku \"{$validated['title']}\" berhasil ditambahkan!");
     }
-    public function show($id)
+    public function show(string $id)
     {
-        $book = Book::findOrFail($id);
+        $book = Book::with('category')->findOrFail($id);
         return view('books.show', compact('book'));
     }
-    public function edit($id)
+    public function edit(string $id)
     {
-        $book = Book::findOrFail($id);
+        $book = Book::with('category')->findOrFail($id);
         $categories = Category::all();
         return view('books.edit', compact('book', 'categories'));
     }

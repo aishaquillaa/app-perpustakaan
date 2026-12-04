@@ -14,10 +14,10 @@ class StoreMemberRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => 'required|string|max:255',
+            'name' => 'required|string|max:100',
             'nim' => 'required|string|unique:members,nim|max:20',
             'email' => 'required|email|unique:members,email|max:100',
-            'no_telp' => 'required|string|max:20',
+            'no_telp' => 'required|string|max:15',
             'alamat' => 'required|string',
             'status' => 'required|in:aktif,nonaktif',
         ];

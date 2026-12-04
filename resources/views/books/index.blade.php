@@ -5,8 +5,8 @@
     <a href="{{ route('books.create') }}">Tambah Buku</a>
     <ul>
         @foreach($books as $book)
-            <th>ID Kategori</th>
-            <td>{{ $book->category_id }}</td>
+            <th>Kategori</th>
+            <td>{{ $book['category']['nama_kategori'] }}</td>
         @endforeach
     </ul>
     {{ $books->links() }}

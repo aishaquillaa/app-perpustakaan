@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreMemberRequest;
 use App\Models\Member;
+use Illuminate\Http\Request;
 
 class MemberController extends Controller
 {
@@ -28,9 +29,16 @@ class MemberController extends Controller
         $member = Member::findOrFail($id);
         return view('members.edit', compact('member'));
     }
-    public function update(StoreMemberRequest $request, string $id){
+    public function update(Request $request, string $id){
         $member = Member::findOrFail($id);
-        $validated = $request->validated();
+        $validated = $request->validated([
+            'name' => 'required|string|max:100',
+            'nim' => 'required|string|unique:members,nim,' . $member->id . '|max:20',
+            'email' => 'required|email|unique:members,email,' . $member->id . '|max:100',
+            'no_telp' => 'required|string|max:15',
+            'alamat' => 'required|string',
+            'status' => 'required|in:aktif,nonaktif',
+        ]);
         $member->update($validated);
         return redirect()->route('members.index')->with('success', "Anggota \"{$validated['name']}\" berhasil diperbarui.");
     }
@@ -38,5 +46,9 @@ class MemberController extends Controller
         $member = Member::findOrFail($id);
         $member->delete();
         return redirect()->route('members.index')->with('success', "Anggota berhasil dihapus.");
+    }
+    public function show(string $id){
+        $member = Member::with(['loans.loanItems.book', 'loans.user'])->findOrFail($id);
+        return view('members.show', compact('member'));
     }
 }
