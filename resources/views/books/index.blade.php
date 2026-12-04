@@ -5,7 +5,9 @@
     <a href="{{ route('books.create') }}">Tambah Buku</a>
     <ul>
         @foreach($books as $book)
-            <li>{{ $book['title'] }} - {{ $book['author'] }} ({{ $book['year'] }})</li>
+            <th>Kategori</th>
+            <td>{{ $book['category']['nama_kategori'] }}</td>
         @endforeach
     </ul>
+    {{ $books->links() }}
 @endsection

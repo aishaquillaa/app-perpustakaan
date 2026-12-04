@@ -26,6 +26,8 @@ class StoreBookRequest extends FormRequest
             'title' => 'required|string|min:3|max:255',
             'author' => 'required|string|string|max:255',
             'year' => 'required|numeric|digits:4',
+            'category_id' => 'required|integer|exists:categories,id',
+            'category_id.exists' => 'Kategori yang dipilih tidak valid.',
         ];
     }
 }

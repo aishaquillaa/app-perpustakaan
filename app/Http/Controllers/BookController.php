@@ -1,69 +1,61 @@
 <?php
-
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreBookRequest;
+use App\Models\Book;
+use App\Models\Category;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class BookController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        $books = [
-            ['id' => 1, 'title' => 'Laravel for Beginners', 'author' => 'John Doe', 'year' => 2023],
-            ['id' => 2, 'title' => 'Mastering PHP', 'author' => 'Jane Smith', 'year' => 2022],
-        ];
+        $books = Book::with('category')->paginate(10);
         return view('books.index', compact('books'));
     }
-
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        return view('books.create');
+        $categories = Category::all();
+        return view('books.create', compact('categories'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(StoreBookRequest $request)
     {
         $validated = $request->validated();
-        return redirect()->route('books.index')->with('success', 'Book created successfully!');
-    }
 
-    /**
-     * Display the specified resource.
-     */
+        Book::create($validated);
+
+        return redirect()->route('books.index')->with('success', "Buku \"{$validated['title']}\" berhasil ditambahkan!");
+    }
     public function show(string $id)
     {
-        return "BookController@show, id: " . $id;
+        $book = Book::with('category')->findOrFail($id);
+        return view('books.show', compact('book'));
     }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(string $id)
     {
-        return "BookController@edit, id: " . $id;
+        $book = Book::with('category')->findOrFail($id);
+        $categories = Category::all();
+        return view('books.edit', compact('book', 'categories'));
     }
-
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, string $id)
     {
-        return "BookController@update, id: " . $id;
+        $validated = $request->validate([
+            'title' => 'required|string|max:200',
+            'author' => 'required|string|max:100',
+            'publisher' => 'required|string|max:100',
+            'year' => 'required|integer|min:1900|max:' . date('Y'),
+            'isbn' => 'nullable|string|max:20|',
+            'stok' => 'required|integer|min:0',
+            'category_id' => 'required|integer|exists:categories,id',
+        ]);
+        $book->update($validated);
+        return redirect()->route('books.index')->with('success', "Buku \"{$validated['title']}\" berhasil diperbarui!");
     }
-
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(string $id)
     {
-        return "BookController@destroy, id: " . $id;
+        $book = Book::findOrFail($id);
+        $book->delete();
+        return redirect()->route('books.index')->with('success', "Buku \"{$book->title}\" berhasil dihapus!");
     }
 }
