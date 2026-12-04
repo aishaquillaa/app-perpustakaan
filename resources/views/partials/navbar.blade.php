@@ -1,12 +1,23 @@
-<nav style="background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 14px 0; margin-bottom: 20px;">
-    <div style="max-width: 1000px; margin: 0 auto; padding: 0 20px; display: flex; justify-content: space-between; align-items: center;">
-        <a href="#" style="font-weight: 700; font-size: 1.2rem; color: #4f46e5; text-decoration: none;">
-            📚 App Perpustakaan
-        </a>
-        <div style="display: flex; gap: 20px;">
-            <a href="{{ route('books.index') }}" style="color: #475569; text-decoration: none; font-weight: 600; font-size: 0.95rem;">Buku</a>
-            <a href="{{ route('categories.index') }}" style="color: #475569; text-decoration: none; font-weight: 600; font-size: 0.95rem;">Kategori</a>
-            <a href="{{ route('members.index') }}" style="color: #475569; text-decoration: none; font-weight: 600; font-size: 0.95rem;">Anggota</a>
+<nav>
+    <div class="brand">📚 Perpustakaan Digital Kampus</div>
+    @auth
+        <ul>
+            <li><a href="{{ route('books.index') }}" class="{{ request()->routeIs('books.*') ? 'active' : '' }}">Buku</a></li>
+            @if (auth()->user()->role === 'admin')
+                <li><a href="{{ route('categories.index') }}" class="{{ request()->routeIs('categories.*') ? 'active' : '' }}">Kategori</a></li>
+            @endif
+            <li><a href="{{ route('members.index') }}" class="{{ request()->routeIs('members.*') ? 'active' : '' }}">Anggota</a></li>
+            <li><a href="{{ route('loans.index') }}" class="{{ request()->routeIs('loans.*') ? 'active' : '' }}">Peminjaman</a></li>
+        </ul>
+        <div class="navbar-user">
+            <span>{{ auth()->user()->name }} ({{ ucfirst(auth()->user()->role) }})</span>
+            <form action="{{ route('logout') }}" method="POST" class="inline">
+                @csrf
+                <button type="submit" class="btn-logout">Logout</button>
+            </form>
         </div>
-    </div>
+    @endauth
+    @guest
+        <a href="{{ route('login') }}" class="{{ request()->routeIs('login') ? 'active' : '' }}">Login</a>
+    @endguest
 </nav>
